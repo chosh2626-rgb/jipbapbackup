@@ -40,6 +40,10 @@ input, select { font-family: inherit; }
 .topbar { display: flex; align-items: center; gap: 16px; padding: 14px 24px; }
 .logo { font-size: 30px; }
 .top-actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+/* 우측 상단 교회 로고 */
+.topbar .logo, .topbar .pill { white-space: nowrap; flex-shrink: 0; }
+.top-actions .btn { font-size: 17px; padding: 8px 14px; white-space: nowrap; }
+.church-logo { height: 44px; width: auto; flex-shrink: 0; border-radius: 6px; box-shadow: 0 2px 8px rgba(80, 60, 160, .12); }
 main.view { padding: 8px 28px 28px; }
 
 .lobby { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 26px; align-items: start; }
@@ -256,6 +260,7 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
   .logo { font-size: 24px; white-space: nowrap; }
   .topbar { gap: 10px; padding: 10px 16px; }
   .top-actions .btn { font-size: 16px; padding: 8px 12px; }
+  .church-logo { height: 38px; }
   #playerCount { font-size: 16px; white-space: nowrap; }
 }
 /* 정답률 점수 */
