@@ -350,8 +350,8 @@ const server = http.createServer(async (req, res) => {
       if (!Number.isInteger(choice) || choice < 0 || choice >= game.q.options.length) return json(res, 400, { error: '답을 골라 주세요.' });
       game.submissions.push({ pid: b.pid, choice, elapsed, correct: null, points: 0 });
       const order = game.submissions.length;
-      if (order >= players.size) reveal(); // 모두 제출하면 바로 정답 공개
-      else broadcast();
+      // 모두 제출해도 정답은 공개하지 않음: 마감 시간이 지나거나 진행자가 마감 버튼을 눌러야 공개
+      broadcast();
       return json(res, 200, { ok: true, order, elapsed });
     }
 
