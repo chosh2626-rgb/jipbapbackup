@@ -378,3 +378,20 @@ body.player.q-mode .p-card { background: #1c3d8f; color: #fff; }
 body.player.q-mode .p-card h2 { color: #fff; }
 body.player.q-mode .err { color: #ffb3b3; }
 body.player.q-mode .p-btn { background: linear-gradient(135deg, #ffd43b, #ffa94d); color: #1b2a5a; }
+/* 위쪽 메뉴(버튼 8개)가 어느 화면에서도 한 줄에 들어가게 */
+.topbar { flex-wrap: nowrap; }
+.logo { white-space: nowrap; }
+.top-actions { flex-wrap: nowrap; gap: 8px; }
+.top-actions .btn { font-size: 16px; padding: 8px 12px; border-radius: 14px; white-space: nowrap; }
+@media (max-width: 1500px) {
+  .logo { font-size: 22px; }
+  .top-actions { gap: 5px; }
+  .top-actions .btn { font-size: 13px; padding: 7px 8px; }
+  .topbar .church-logo { height: 42px; }
+}
+@media (max-width: 1200px) {
+  .logo { font-size: 16px; }
+  .top-actions { gap: 3px; }
+  .top-actions .btn { font-size: 11px; padding: 6px 6px; }
+  .topbar .church-logo { height: 30px; }
+}
