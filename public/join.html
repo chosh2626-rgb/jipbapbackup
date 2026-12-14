@@ -8,13 +8,14 @@
 </head>
 <body class="player">
 <div class="p-wrap">
+  <div class="p-logo-row"><img class="church-logo" src="/logo.png" alt="대한예수교장로회 신성교회"></div>
   <div class="p-brand">🧚 집밥 프로젝트 은혜제</div>
   <div id="app"></div>
 </div>
 
 <script>
 const SHAPES = ['▲', '◆', '●', '■'];
-const AGES = ['30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
+const AGES = ['30대와 30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const blanks = (t) => esc(t).replace(/\(\s*\)/g, '<span class="blank">?</span>');
@@ -27,6 +28,7 @@ let S = null, offset = 0, es = null, sig = '', selected = null, sending = false;
 
 // ---------- 입장 ----------
 function showJoin(msg = '') {
+  document.body.classList.remove('q-mode');
   sig = 'join';
   stopConn();
   const f = { name: profile.name || '', age: profile.age || '' };
@@ -122,8 +124,8 @@ function meBar() {
 function stats() {
   const m = S.me;
   return `<div class="stat-row" style="grid-template-columns:1fr 1fr">
-    <div><b>${m.ageRank}위</b><span>${esc(m.age)} (${m.ageTotal}명 중)</span></div>
-    <div><b>${m.rank}위</b><span>전체 (${S.playerCount}명 중)</span></div></div>`;
+    <div>${m.ageRank <= (m.ageShow || 5) ? `<b>${m.ageRank}위</b>` : `<b class="out5">${m.ageShow || 5}위 밖</b>`}<span>${esc(m.age)} 순위</span></div>
+    <div>${m.rank <= 3 ? `<b>${m.rank}위</b>` : '<b class="out5">3위 밖</b>'}<span>전체 순위</span></div></div>`;
 }
 
 function render() {
@@ -136,7 +138,7 @@ function render() {
     html = `${meBar()}<div class="tbar"><i id="tbar"></i></div>
       <div class="p-q"><div class="p-meta"><span class="p-sub">${q.no}번</span>${q.book ? `<span class="book-chip ${q.group === '신약' ? 'nt' : 'ot'}">${esc(q.book)}</span>` : ''}${q.ref ? `<span class="p-sub">📖 ${esc(q.ref)}</span>` : ''}</div>${blanks(q.text)}</div>
       <p class="center p-sub" style="margin:0 0 8px">① 답을 누르고 → ② [제출하기]를 누르세요</p>
-      <div class="choices ${ox ? 'ox' : ''} ${long ? 'long' : ''}" id="choices">${o.map((t, i) => `<button class="choice c${i}" data-i="${i}">${ox ? '' : SHAPES[i]} <span class="ctext">${esc(t)}</span></button>`).join('')}</div>
+      <div class="choices ${ox ? 'ox' : ''} ${long ? 'long' : ''}" id="choices">${o.map((t, i) => `<button class="choice c${i}" data-i="${i}">${ox ? '' : `<span class="shape">${SHAPES[i]}</span>`} <span class="ctext">${esc(t)}</span></button>`).join('')}</div>
 
       <div class="err" id="err"></div>
       <button class="p-btn" id="send" disabled>정답 고르기 👆</button>`;
@@ -168,6 +170,7 @@ function render() {
       ${m.score ? stats() : ''}
       <button class="link-btn" onclick="leave()">이름·나이대 바꾸기</button></div>`;
   }
+  document.body.classList.toggle('q-mode', S.phase === 'question'); // 문제 푸는 동안 진한 파란색 화면
   if (key === sig) return; // 같은 화면이면 다시 그리지 않음 (선택 유지)
   sig = key;
   $('#app').innerHTML = html;

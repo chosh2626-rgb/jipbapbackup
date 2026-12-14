@@ -13,25 +13,39 @@
   <span id="playerCount" class="pill">참가 0명</span>
   <div class="top-actions">
     <button class="btn ghost" id="btnHelp">❓ 사용법</button>
-    <button class="btn ghost" id="btnLobby">🏠 처음 화면(QR)</button>
-    <button class="btn ghost" id="btnBoard">🏆 순위</button>
+    <button class="btn ghost" id="btnLobby">🏠 처음 화면</button>
+    <button class="btn ghost" id="btnQR">📱 QR 크게</button>
+    <button class="btn ghost" id="btnBoard">🏆 연령대별 순위</button>
+    <button class="btn ghost" id="btnOverall">🥇 전체 순위</button>
+    <button class="btn ghost" id="btnResults">📥 결과 내려받기</button>
     <button class="btn ghost" id="btnManage">📝 문제 관리</button>
     <button class="btn ghost" id="btnReset">♻️ 초기화</button>
   </div>
-  <img class="church-logo" src="/church-logo.png" alt="대한예수교장로회 신성교회">
+  <img class="church-logo" src="/logo.png" alt="대한예수교장로회 신성교회">
 </header>
 <main class="view" id="view"></main>
+
+<!-- QR코드 크게 보기 (화면 가득) -->
+<div id="qrBig" class="qr-big hidden" onclick="closeQR()">
+  <div class="qr-big-box">
+    <div class="qr-big-title">📱 휴대폰 카메라로 찍어 주세요</div>
+    <div class="qr-big-code" id="qrBigCode"></div>
+    <div class="qr-big-url" id="qrBigUrl"></div>
+    <div class="qr-big-count" id="qrBigCount"></div>
+    <div class="qr-big-close">아무 곳이나 누르면 닫혀요</div>
+  </div>
+</div>
 
 <!-- 사용법 -->
 <dialog id="help">
   <div class="dlg help">
     <div class="row"><h2>❓ 이렇게 진행하세요</h2><button class="btn" style="margin-left:auto" onclick="help.close()">닫기 ✕</button></div>
     <ol class="steps">
-      <li><b>참가자 들어오기</b><br>처음 화면의 QR코드를 휴대폰 카메라로 찍게 하세요.<br>휴대폰에서 <u>이름 → 나이대</u>를 고르고 [입장하기]를 누르면 화면에 이름이 나타나요.</li>
+      <li><b>참가자 들어오기</b><br>처음 화면의 QR코드를 휴대폰 카메라로 찍게 하세요. 멀리서도 잘 찍히게 하려면 위쪽 <u>[📱 QR 크게]</u>를 누르세요(아무 곳이나 누르면 닫혀요).<br>휴대폰에서 <u>이름 → 나이대</u>를 고르고 [입장하기]를 누르면 화면에 이름이 나타나요.</li>
       <li><b>문제 내기</b><br>🎲 <u>[무작위 문제]</u>를 누르거나, 목록에서 문제를 골라 <u>[▶ 이 문제 시작]</u>을 누르세요.</li>
       <li><b>답 고르기</b><br>참가자는 휴대폰에서 보기를 하나 누르고 <u>[제출하기]</u>를 누르면 끝!<br>화면에 제출한 순서가 바로 보여요.</li>
       <li><b>정답 공개</b><br><b>마감 시간(30초)</b>이 지나면 자동으로 정답이 나와요. 모두 제출해도 정답은 나오지 않아요.<br>기다리기 싫으면 <u>[마감하고 정답 공개]</u>를 누르세요.</li>
-      <li><b>다음 문제 / 순위</b><br><u>[🎲 다음 문제]</u>로 계속 진행하고, 중간중간 <u>[🏆 순위 보기]</u>로 연령대별 순위를 보여 주세요.</li>
+      <li><b>다음 문제 / 순위</b><br><u>[🎲 다음 문제]</u>로 계속 진행하고, 중간중간 <u>[🏆 연령대별 순위]</u>, 연령대를 합친 1~3위는 <u>[🥇 전체 순위]</u>로 보여 주세요.<br>순위 화면의 <u>[30대와 30대 미만] [40대] … [80대 이상]</u> 버튼을 누르면 그 연령대의 1~5위만 크게 보여요.<br>그 연령대에 전체 1~3위가 있으면 그 사람 수만큼 더 보여요(예: 50대 1위가 전체 1위면 50대는 1~6위). 전체 순위에 든 사람에게는 “🥇 전체 1위” 표시가 붙어요.</li>
       <li><b>새 대회 시작</b><br>오른쪽 위 <u>[♻️ 초기화]</u>를 누르면 점수가 0점이 돼요.</li>
       <li><b>점수 계산</b><br>전체 참가자 중 맞힌 사람의 비율(정답률)로 문제 점수가 정해져요. 어려운 문제일수록 점수가 높아요. 틀리면 0점.<br><table class="score-table"><tr><th>정답률</th><td>80% 이상</td><td>70~80%</td><td>60~70%</td><td>50~60%</td><td>40~50%</td><td>40% 이하</td></tr><tr><th>점수</th><td>5점</td><td>6점</td><td>7점</td><td>8점</td><td>9점</td><td>10점</td></tr></table><small>점수가 같으면 정답을 더 빨리 낸 사람(맞힌 문제의 걸린 시간 합계가 짧은 사람)이 앞 순위예요.</small></li>
     </ol>
@@ -108,8 +122,6 @@ let picked = 0;          // 목록에서 고른 문제
 async function initInfo() {
   const info = await fetch('/api/info').then((r) => r.json());
   MODE = info.mode || 'sse';
-  // 인터넷 서버(Vercel)에서는 비밀번호로 로그인해야 진행자 화면을 쓸 수 있음
-  if (MODE === 'poll' && !info.auth) { location.replace('/login.html'); return false; }
   if (['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) && info.ips.length) {
     lanUrl = `http://${info.ips[0]}:${location.port || 80}/`;
   }
@@ -137,7 +149,6 @@ function connect() {
 async function hostPoll() {
   try {
     const r = await fetch('/api/state', { cache: 'no-store' });
-    if (r.status === 403) return location.replace('/login.html');
     const d = await r.json();
     if (d.error) hostBanner(d.error);
     else {
@@ -149,7 +160,7 @@ async function hostPoll() {
 }
 function hostBanner(msg) {
   let b = document.getElementById('netBanner');
-  if (!b) { b = document.createElement('div'); b.id = 'netBanner'; b.className = 'net-banner'; b.style.top = 'auto'; b.style.bottom = '0'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'netBanner'; b.className = 'net-banner'; document.body.appendChild(b); }
   b.textContent = msg; b.classList.toggle('hidden', !msg);
 }
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
@@ -193,6 +204,7 @@ function render() {
   $('#view').innerHTML = v === 'board' ? boardView() : v === 'question' ? questionView() : v === 'reveal' ? revealView() : lobbyView();
   fitView();
   tick();
+  if (!$('#qrBig').classList.contains('hidden')) drawQRBig(); // 크게 보는 중이면 인원수·주소 갱신
 }
 
 // 화면(빔프로젝터·노트북) 크기에 맞춰 진행자 화면 전체가 한눈에 들어오도록 자동으로 줄임
@@ -242,17 +254,17 @@ function netBadge() {
 function lobbyView() {
   return `<section class="lobby">
     <div class="card qr-card">
-      <div class="qr">${qrSvg(joinUrl())}</div>
+      <div class="qr" onclick="openQR()" title="누르면 크게 보여요" style="cursor:zoom-in">${qrSvg(joinUrl())}</div>
+      <button class="btn pink" onclick="openQR()" style="margin:6px 0 2px">🔍 QR 크게 보기</button>
       <div class="join-url ${S.net.publicUrl ? 'small-url' : ''}">${esc(joinUrl())}</div>
       <p>📱 휴대폰 카메라로 QR코드를 찍으세요</p>
       ${netBadge()}
     </div>
     <div class="card">
       <h2>🙋 참가자 <b>${S.playerCount}</b>명</h2>
-      <!-- 연령대마다 한 칸씩: 위에는 인원, 아래에는 최근 들어온 사람 이름 -->
-      <div class="age-cols">${S.roster.map((g, i) => `<div class="age-colbox age${i}">
-        <div class="ac-head"><span>${esc(g.age)}</span><b>${g.names.length}</b></div>
-        <div class="ac-names">${g.names.slice(-8).reverse().map((n) => `<span class="nm">${esc(n)}</span>`).join('')}${g.names.length > 8 ? `<span class="more">외 ${g.names.length - 8}명</span>` : ''}</div>
+      <!-- 연령대마다 한 칸씩: 참가 인원만 보여 줌 (이름은 보이지 않음) -->
+      <div class="age-cols">${S.roster.map((g, i) => `<div class="age-colbox count-only age${i}">
+        <div class="ac-head"><span>${esc(g.age)}</span><b>${g.count}<small>명</small></b></div>
       </div>`).join('')}</div>
       ${S.playerCount ? '' : '<p class="empty" style="margin:10px 0 0">아직 들어온 사람이 없어요. 기다리는 중… ⏳</p>'}
       <h3>문제 내기</h3>
@@ -335,34 +347,53 @@ function revealView() {
       </div>
     </div>
     <div class="controls">
-      <button class="btn big" onclick="override='board';render()">🏆 순위 보기</button>
+      <button class="btn big" onclick="override='board';boardTab='age';render()">🏆 연령대별 순위</button>
+      <button class="btn big" onclick="override='board';boardTab='all';render()">🥇 전체 순위</button>
       ${nextButtons()}
     </div>
   </section>`;
 }
 
+// 전체 1~3위에 든 사람 표시
+const ovTag = (p) => (p.overall ? `<em class="ov-tag">🥇 전체 ${p.overall}위</em>` : '');
 function rankLi(p, i, showAge = true) {
-  return `<li><span class="rk">${medal(i)}</span><span class="nm">${esc(p.name)}${showAge ? `<small>${esc(p.age)}</small>` : ''}</span><span class="sc">${p.score}점</span></li>`;
+  return `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(i)}</span><span class="nm">${esc(p.name)}${showAge ? `<small>${esc(p.age)}</small>` : ''}${ovTag(p)}</span><span class="sc">${p.score}점</span></li>`;
 }
 
 function boardView() {
   const R = S.rankings;
   let body = '';
-  if (boardTab === 'age') {
+  if (boardTab.startsWith('age:')) {
+    // 한 연령대만 크게 (1~5위)
+    const i = Number(boardTab.slice(4));
+    const a = S.ages[i];
+    const list = R.byAge[a] || [];
+    body = `<div class="age-col big-age one-age age${i}"><h3>${esc(a)} 순위 <small>(${S.ageCounts[a]}명 참가)</small></h3>
+      <ol class="big-rank">${list.length ? list.map((p, j) => `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span>${ovTag(p)}<span class="sc">${p.score}점</span></li>`).join('')
+        : '<li class="empty">참가자 없음</li>'}</ol></div>`;
+  } else if (boardTab === 'age') {
     // 윗줄: 나머지 연령대 / 아랫줄: 마지막 연령대(80대 이상)를 크게
     const last = S.ages.length - 1;
     const big = S.ages[last];
     body = `<div class="age-board">${S.ages.slice(0, last).map((a, i) => `<div class="age-col age${i}"><h3>${a}</h3><ol class="rank-list">${
-      R.byAge[a].length ? R.byAge[a].slice(0, 5).map((p, j) => rankLi(p, j, false)).join('') : '<li class="empty">참가자 없음</li>'}</ol></div>`).join('')}</div>
+      R.byAge[a].length ? R.byAge[a].map((p, j) => rankLi(p, j, false)).join('') : '<li class="empty">참가자 없음</li>'}</ol></div>`).join('')}</div>
       <div class="age-col big-age age${last}"><h3>👑 ${big}</h3>
-        <ol class="big-rank">${R.byAge[big].length ? R.byAge[big].slice(0, 5).map((p, j) => `<li><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}점</span></li>`).join('')
+        <ol class="big-rank" style="grid-template-columns:repeat(${Math.max(5, R.byAge[big].length)}, 1fr)">${R.byAge[big].length ? R.byAge[big].map((p, j) => `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span>${ovTag(p)}<span class="sc">${p.score}점</span></li>`).join('')
           : '<li class="empty">참가자 없음</li>'}</ol></div>`;
   } else {
-    body = `<div class="card wide-board"><ol class="rank-list">${R.overall.map((p, i) => rankLi(p, i)).join('') || '<li class="empty">참가자 없음</li>'}</ol></div>`;
+    // 모든 연령대를 합친 1~3위: 가운데 1위, 왼쪽 2위, 오른쪽 3위 (시상대)
+    const o = R.overall.slice(0, 3);
+    const spot = (i) => o[i]
+      ? `<div class="podium p${i + 1}"><div class="pd-medal">${medal(i)}</div><div class="pd-name">${esc(o[i].name)}</div>
+           <div class="pd-meta">${ageTag(o[i].age)} · ${o[i].score}점</div><div class="pd-block">${i + 1}</div></div>`
+      : `<div class="podium p${i + 1} none"><div class="pd-name">-</div><div class="pd-block">${i + 1}</div></div>`;
+    body = o.length ? `<div class="podiums">${spot(1)}${spot(0)}${spot(2)}</div>` : '<div class="card wide-board"><p class="empty" style="text-align:center">참가자 없음</p></div>';
   }
   const tab = (k, label) => `<button class="btn ${boardTab === k ? 'on' : ''}" onclick="boardTab='${k}';render()">${label}</button>`;
-  return `<h2 class="board-title">🏆 ${boardTab === 'age' ? '연령대별 순위' : '전체 순위'}</h2>
-    <div class="board-tabs">${tab('age', '👵 연령대별')}${tab('all', '🌟 전체')}</div>
+  const title = boardTab === 'all' ? '🥇 전체 순위 <small>(모든 연령대)</small>' : '🏆 연령대별 순위';
+  return `<h2 class="board-title">${title}</h2>
+    <div class="board-tabs">${tab('age', '👵 모든 연령대')}${tab('all', '🥇 전체 순위')}</div>
+    <div class="age-tabs">${S.ages.map((a, i) => `<button class="btn age-btn age${i} ${boardTab === 'age:' + i ? 'on' : ''}" onclick="boardTab='age:${i}';render()">${esc(a)}</button>`).join('')}</div>
     ${body}
     <div class="controls" style="margin-top:20px">
       ${S.phase !== 'lobby' ? `<button class="btn big" onclick="override=null;render()">↩ 문제 화면으로</button>` : ''}
@@ -385,8 +416,54 @@ $('#view').addEventListener('focusout', () => setTimeout(() => pendingRender && 
 const help = $('#help');
 $('#btnHelp').onclick = () => help.showModal();
 $('#btnLobby').onclick = () => { override = 'lobby'; render(); };
-$('#btnBoard').onclick = () => { override = 'board'; render(); };
+$('#btnBoard').onclick = () => { override = 'board'; boardTab = 'age'; render(); };
+// ---------- QR코드 크게 보기 ----------
+function drawQRBig() {
+  const qr = qrcode(0, 'M'); qr.addData(joinUrl()); qr.make();
+  $('#qrBigCode').innerHTML = qr.createSvgTag(10, 2);
+  $('#qrBigUrl').textContent = joinUrl();
+  $('#qrBigCount').textContent = S ? `지금 ${S.playerCount}명 참가 중` : '';
+}
+window.openQR = () => { drawQRBig(); $('#qrBig').classList.remove('hidden'); };
+window.closeQR = () => $('#qrBig').classList.add('hidden');
+$('#btnQR').onclick = openQR;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQR(); });
+$('#btnOverall').onclick = () => { override = 'board'; boardTab = 'all'; render(); };
+// ---------- 결과 내려받기 (엑셀에서 열리는 CSV 파일) ----------
+async function downloadResults() {
+  let d;
+  try { d = await fetch('/api/results', { cache: 'no-store' }).then((r) => r.json()); } catch { d = null; }
+  if (!d || !Array.isArray(d.players)) { alert('결과를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return false; }
+  if (!d.players.length) { alert('아직 참가자가 없어요.'); return false; }
+  const t = new Date(d.at);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const when = `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
+  const cell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const line = (a) => a.map(cell).join(',');
+  const head = ['순위', '이름', '연령대', '연령대 순위', '점수', '맞힌 문제 수', '정답까지 걸린 시간 합계(초)'];
+  const row = (p, r) => [r, p.name, p.age, p.ageRank, p.score, p.correct, (p.totalTime / 1000).toFixed(2)];
+  const out = [line(['집밥 프로젝트 은혜제 결과']), line(['저장한 시각', when]), line(['참가 인원', d.players.length + '명']), line(['낸 문제 수', d.questionsDone + '문제']), ''];
+  out.push(line(['■ 전체 순위']), line(head), ...d.players.map((p) => line(row(p, p.rank))), '');
+  for (const a of d.ages) {
+    const list = d.players.filter((p) => p.age === a);
+    out.push(line([`■ ${a} 순위 (${list.length}명)`]), line(head));
+    out.push(...(list.length ? list.map((p) => line(row(p, p.ageRank))) : [line(['참가자 없음'])]), '');
+  }
+  // 엑셀에서 한글이 깨지지 않도록 맨 앞에 BOM을 붙임
+  const blob = new Blob(['\uFEFF' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  // 파일 이름은 어느 컴퓨터에서도 깨지지 않게 영어로 (예: jipbap_result_2026-12-14_00-20.csv)
+  a.download = `jipbap_result_${when.replace(' ', '_').replace(':', '-')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+$('#btnResults').onclick = downloadResults;
+
 $('#btnReset').onclick = async () => {
+  // 지우기 전에 결과를 먼저 저장하도록 안내
+  if (S && S.playerCount && confirm('초기화하면 점수와 순위가 지워져요.\n\n먼저 결과를 내려받을까요?\n[확인] 결과 파일 저장 후 계속   [취소] 저장하지 않고 계속')) await downloadResults();
   const all = confirm('참가자 명단까지 모두 지울까요?\n\n[확인] 참가자까지 모두 삭제 (새 대회)\n[취소] 다음 단계에서 점수만 초기화 선택');
   if (all) { await post('/api/host/reset', { clearPlayers: true }); }
   else if (confirm('참가자는 그대로 두고 점수만 0점으로 초기화할까요?')) { await post('/api/host/reset', { clearPlayers: false }); }

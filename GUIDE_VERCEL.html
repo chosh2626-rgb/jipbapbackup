@@ -20,13 +20,13 @@ code{background:#efeaff;padding:2px 8px;border-radius:6px}
 <p class="lead">GitHub에 있는 퀴즈를 <b>Vercel</b>(무료)에 연결하면<br>진행자 컴퓨터를 켜 두지 않아도 <b>휴대폰 데이터·와이파이 어디서나</b> 들어올 수 있어요.</p>
 
 <div class="warn">
-준비물: 이미 만들어 둔 <b>GitHub 보관함 jipbapbackup</b> (퀴즈 파일이 들어 있는 곳)<br>
+준비물: 이미 만들어 둔 <b>GitHub 보관함 bible-quiz</b> (퀴즈 파일이 들어 있는 곳)<br>
 처음 한 번만 15분 정도 걸려요. 사이트 화면은 영어예요. 누를 버튼 이름을 그대로 적어 두었어요. 사이트가 바뀌어 글자가 조금 다를 수 있어요.
 </div>
 
 <div class="box">
 <b>한눈에 보기</b> — 이 순서대로 4단계만 하면 돼요.<br>
-<span class="num">1</span>Vercel 가입 → <span class="num">2</span>퀴즈 올리기(비밀번호 정하기) → <span class="num">3</span>저장소 연결 → <span class="num">4</span>다시 올리기
+<span class="num">1</span>Vercel 가입 → <span class="num">2</span>퀴즈 올리기 → <span class="num">3</span>저장소 연결 → <span class="num">4</span>다시 올리기
 </div>
 
 <h2>1단계. Vercel 가입하기</h2>
@@ -35,20 +35,14 @@ code{background:#efeaff;padding:2px 8px;border-radius:6px}
 카드 번호는 넣지 않아도 돼요.
 </div>
 
-<h2>2단계. 퀴즈 올리기 (진행자 비밀번호 정하기)</h2>
+<h2>2단계. 퀴즈 올리기</h2>
 <div class="box">
 <h3><span class="num">1</span>보관함 고르기</h3>
 첫 화면에서 <b class="k">Add New…</b> → <b class="k">Project</b><br>
-목록에서 <b>jipbapbackup</b> 옆의 <b class="k">Import</b>를 눌러요.<br>
-목록에 없으면 <b class="k">Install</b>(또는 Adjust GitHub App Permissions)를 눌러 jipbapbackup을 골라 주세요.
-<h3><span class="num">2</span>(지금은 안 해도 돼요) 진행자 비밀번호</h3>
-진행자 화면은 이제 <b>비밀번호 없이</b> 열려요. 아래 내용은 넣어도 되고 안 넣어도 돼요.<br>
-설정 화면에서 <b class="k">Environment Variables</b>를 눌러 펼치고 아래처럼 써요.<br>
-• Key(이름): <code>HOST_PASSWORD</code><br>
-• Value(값): 원하는 비밀번호 (예: <code>eunhye2026</code>)<br>
-→ <b class="k">Add</b><br>
+목록에서 <b>bible-quiz</b> 옆의 <b class="k">Import</b>를 눌러요.<br>
+목록에 없으면 <b class="k">Install</b>(또는 Adjust GitHub App Permissions)를 눌러 bible-quiz를 골라 주세요.
 다른 칸(Framework, Root Directory 등)은 <b>건드리지 않아요.</b>
-<h3><span class="num">3</span>올리기</h3>
+<h3><span class="num">2</span>올리기</h3>
 <b class="k">Deploy</b> 클릭 → 1분 정도 기다리면 축하 화면(🎉 Congratulations)이 나와요.<br>
 <b class="k">Continue to Dashboard</b>를 눌러요.
 </div>
@@ -57,14 +51,13 @@ code{background:#efeaff;padding:2px 8px;border-radius:6px}
 <div class="box">
 Vercel은 요청이 올 때만 잠깐 켜지는 방식이라, 참가자·점수를 적어 둘 <b>무료 저장소(Upstash Redis)</b>가 필요해요.
 <h3><span class="num">1</span>프로젝트 화면 위쪽 메뉴에서 <b class="k">Storage</b></h3>
-<h3><span class="num">2</span><b class="k">Create Database</b> (또는 Marketplace에서) → <b class="k">Upstash</b>(Upstash for Redis) 또는 <b class="k">Redis</b> 중 하나 선택 → <b class="k">Continue</b></h3>
-둘 다 쓸 수 있어요. 퀴즈가 연결된 저장소를 자동으로 찾아요.
+<h3><span class="num">2</span><b class="k">Create Database</b> (또는 Marketplace에서) → <b class="k">Upstash</b> → <b>Redis</b> 선택 → <b class="k">Continue</b></h3>
 <h3><span class="num">3</span>설정</h3>
 • 지역(Primary Region): <b>Seoul</b>이 있으면 Seoul, 없으면 <b>Tokyo</b> (ap-northeast)<br>
 • 요금제(Plan): <b>Free</b><br>
 • 이름: 아무거나 (예: <code>quiz-db</code>) → <b class="k">Create</b>
 <h3><span class="num">4</span>프로젝트에 연결</h3>
-<b class="k">Connect Project</b>가 나오면 <b>jipbapbackup</b>를 고르고 → <b class="k">Connect</b>.<br>
+<b class="k">Connect Project</b>가 나오면 <b>bible-quiz</b>를 고르고 → <b class="k">Connect</b>.<br>
 (Development, Preview, Production 세 칸 모두 체크된 그대로 두세요.)
 </div>
 
@@ -78,14 +71,14 @@ Vercel은 요청이 올 때만 잠깐 켜지는 방식이라, 참가자·점수�
 <h2>🎉 대회 날 쓰는 법</h2>
 <div class="box">
 <h3><span class="num">1</span>진행자 화면 열기</h3>
-Vercel 프로젝트 화면의 <b>Domains</b>에 있는 주소(예: <code>jipbapbackup-abc.vercel.app</code>) 뒤에 <code>/host</code>를 붙여 열어요.<br>
-예) <code>https://jipbapbackup-abc.vercel.app/host</code><br>
-→ 비밀번호 없이 바로 QR코드 화면이 나와요. 빔프로젝터에 띄우세요.
+Vercel 프로젝트 화면의 <b>Domains</b>에 있는 주소(예: <code>bible-quiz-abc.vercel.app</code>) 뒤에 <code>/host</code>를 붙여 열어요.<br>
+예) <code>https://bible-quiz-abc.vercel.app/host</code><br>
+→ 바로 QR코드 화면이 나와요. 빔프로젝터에 띄우세요. (비밀번호 없음)
 <h3><span class="num">2</span>참가자</h3>
 휴대폰 카메라로 QR코드를 찍어요. <b>데이터(LTE·5G)든 와이파이든</b> 상관없어요.<br>
 이름 → 나이대 → <b class="k">입장하기</b>
 <h3><span class="num">3</span>진행</h3>
-🎲 무작위 문제 내기 → 참가자가 답을 누르고 [제출하기] → 30초가 지나거나 진행자가 [마감하고 정답 공개]를 누르면 정답 공개 → 🏆 순위
+🎲 무작위 문제 내기 → 참가자가 답을 누르고 [제출하기] → 30초가 지나거나 모두 내면 정답 공개 → 🏆 순위
 </div>
 
 <div class="ok">
@@ -107,8 +100,8 @@ Vercel 프로젝트 화면의 <b>Domains</b>에 있는 주소(예: <code>jipbapb
 <div class="box">
 <table>
 <tr><th>화면에 나온 말</th><th>할 일</th></tr>
-<tr><td>진행자 비밀번호(HOST_PASSWORD)가 아직 없어요</td><td>Vercel 프로젝트 → <b class="k">Settings</b> → <b class="k">Environment Variables</b>에서 <code>HOST_PASSWORD</code>를 만들고 → 4단계(Redeploy)</td></tr>
-<tr><td>진행자 화면 아래 빨간 줄: ⚠️ 임시 저장 모드</td><td>저장소 없이 돌아가는 중이에요. QR 입장·연습은 되지만 기록이 사라질 수 있어요. 3단계(저장소 연결)를 하고 → 4단계(Redeploy). Redeploy를 빼먹으면 연결이 적용되지 않아요.</td></tr>
+<tr><td>참가자가 진행자 화면을 열 수 있나요?</td><td>진행자 비밀번호가 없어서, 주소 뒤에 <code>/host</code>를 직접 쳐 넣으면 누구나 열 수 있어요. 진행자 화면 주소는 참가자에게 알려 주지 마세요.</td></tr>
+<tr><td>저장소(Upstash Redis)가 아직 연결되지 않았어요</td><td>3단계를 하고 → 4단계(Redeploy)</td></tr>
 <tr><td>404 / 페이지를 찾을 수 없어요</td><td>주소 끝이 <code>/host</code>인지 확인. 참가자 주소는 끝에 아무것도 없는 <code>https://….vercel.app/</code></td></tr>
 </table>
 </div>

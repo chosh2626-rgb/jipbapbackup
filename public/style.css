@@ -40,10 +40,6 @@ input, select { font-family: inherit; }
 .topbar { display: flex; align-items: center; gap: 16px; padding: 14px 24px; }
 .logo { font-size: 30px; }
 .top-actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-/* 우측 상단 교회 로고 */
-.topbar .logo, .topbar .pill { white-space: nowrap; flex-shrink: 0; }
-.top-actions .btn { font-size: 17px; padding: 8px 14px; white-space: nowrap; }
-.church-logo { height: 44px; width: auto; flex-shrink: 0; border-radius: 6px; box-shadow: 0 2px 8px rgba(80, 60, 160, .12); }
 main.view { padding: 8px 28px 28px; }
 
 .lobby { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 26px; align-items: start; }
@@ -256,11 +252,10 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 .reveal-grid .card { padding: 16px 18px; }
 .winner .who { font-size: 46px; margin: 2px 0; }
 @media (max-width: 1000px) { .age-cols { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 1150px) {
+@media (max-width: 1500px) {
   .logo { font-size: 24px; white-space: nowrap; }
   .topbar { gap: 10px; padding: 10px 16px; }
   .top-actions .btn { font-size: 16px; padding: 8px 12px; }
-  .church-logo { height: 38px; }
   #playerCount { font-size: 16px; white-space: nowrap; }
 }
 /* 정답률 점수 */
@@ -273,3 +268,113 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 .score-table { border-collapse: collapse; margin: 8px 0; font-size: 18px; text-align: center; }
 .score-table th, .score-table td { border: 2px solid #e3ddff; padding: 6px 10px; }
 .score-table th { background: #efeaff; }
+.stat-row b.out5 { font-size: 22px; color: var(--sub); }
+/* 전체 순위 1~3위 시상대 */
+.board-title small { font-size: .55em; color: var(--sub); }
+.podiums { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 22px; align-items: end; max-width: 1200px; margin: 34px auto 0; }
+.podium { text-align: center; animation: pop .5s; }
+.pd-medal { font-size: 72px; line-height: 1; }
+.pd-name { font-size: clamp(36px, 4vw, 64px); margin: 6px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-meta { font-size: 26px; color: var(--sub); margin-bottom: 12px; }
+.pd-meta .age-tag { font-size: 22px; }
+.pd-block { border-radius: 24px 24px 0 0; color: #fff; font-size: 70px; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(80,60,160,.15); }
+.p1 .pd-block { height: 230px; background: linear-gradient(180deg, #ffd43b, #f59f00); }
+.p2 .pd-block { height: 170px; background: linear-gradient(180deg, #ced4da, #868e96); }
+.p3 .pd-block { height: 130px; background: linear-gradient(180deg, #ffa94d, #d9480f); }
+.p1 .pd-name { font-size: clamp(44px, 5vw, 80px); }
+.podium.none .pd-name { color: var(--sub); }
+/* 교회 로고: 오른쪽 위 */
+.church-logo { height: 56px; width: auto; border-radius: 10px; box-shadow: 0 3px 10px rgba(80,60,160,.15); flex: none; }
+.topbar .top-actions { margin-left: auto; }
+.topbar .church-logo { margin-left: 6px; }
+.p-logo-row { display: flex; justify-content: flex-end; margin: -6px -4px 4px 0; }
+.p-logo-row .church-logo { height: 40px; }
+@media (max-width: 1500px) { .topbar .church-logo { height: 46px; } }
+/* 큰 화면: 로고를 조금 더 크게 */
+@media (min-width: 1501px) { .topbar .church-logo { height: 66px; } }
+/* 좁은 화면(1024 등): 메뉴와 로고를 한 줄에, 대기실이 화면 밖으로 넘치지 않게 */
+@media (max-width: 1200px) {
+  .logo { font-size: 20px; }
+  .topbar { gap: 8px; padding: 8px 12px; }
+  .top-actions { gap: 6px; flex-wrap: nowrap; }
+  .top-actions .btn { font-size: 13px; padding: 7px 8px; border-radius: 12px; }
+  .topbar .church-logo { height: 38px; }
+  .lobby { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 16px; }
+  .lobby > * { min-width: 0; }
+  .age-colbox, .start-line select { min-width: 0; }
+  .ac-head span { font-size: 15px; }
+  .start-line #qSelect { min-width: 0; flex: 1 1 160px; }
+}
+/* QR코드 크게 보기 */
+.qr-big { position: fixed; inset: 0; z-index: 100; background: rgba(43, 37, 80, .55); display: flex; align-items: center; justify-content: center; cursor: zoom-out; animation: pop .25s; }
+.qr-big-box { background: #fff; border-radius: 32px; padding: 3vh 4vw; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.35); max-height: 96vh; display: flex; flex-direction: column; align-items: center; }
+.qr-big-title { font-size: clamp(26px, 3.6vh, 44px); margin-bottom: 1vh; }
+.qr-big-code svg { width: min(68vh, 80vw); height: auto; display: block; }
+.qr-big-url { font-size: clamp(22px, 3.4vh, 42px); color: #5b3fd6; margin-top: 1vh; word-break: break-all; }
+.qr-big-count { font-size: clamp(18px, 2.6vh, 30px); color: var(--sub); }
+.qr-big-close { font-size: 16px; color: var(--sub); margin-top: 1vh; }
+/* 연령대별 버튼 */
+.age-tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: -2px 0 14px; }
+.age-btn { background: #fff; color: var(--age); border: 3px solid var(--age); font-size: 20px; padding: 8px 18px; }
+.age-btn.on { background: var(--age); color: #fff; }
+.one-age h3 { font-size: 48px; }
+.one-age h3 small { font-size: .5em; opacity: .9; }
+.one-age .big-rank { padding: 26px; gap: 18px; }
+.one-age .big-rank li { padding: 26px 10px; }
+.one-age .big-rank .rk { font-size: 60px; }
+.one-age .big-rank .nm { font-size: clamp(34px, 4vw, 60px); }
+.one-age .big-rank .sc { font-size: 32px; }
+/* 연령대 순위 안의 전체 1~3위 표시 */
+.ov-tag { display: inline-block; font-style: normal; font-size: 13px; background: #fff4c2; color: #b35c00; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.rank-list li.is-overall { background: #fffbea; border-radius: 10px; }
+.rank-list li.is-overall .nm small { display: none; }
+.big-rank li.is-overall { background: #fff8db; outline: 2px dashed #f2c94c; }
+.big-rank .ov-tag { font-size: 18px; margin: 2px 0; }
+.age-board .rank-list .nm { display: flex; align-items: center; min-width: 0; }
+/* 80대 줄에 6~8명이 들어갈 때 칸이 좁아지므로 글씨를 조금 줄임 */
+.big-age:not(.one-age) .big-rank .nm { font-size: clamp(22px, 2.6vw, 44px); }
+/* 대기실: 인원만 크게 */
+.age-colbox.count-only .ac-head { padding: 18px 6px 16px; }
+.age-colbox.count-only .ac-head span { white-space: normal; font-size: 20px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+.age-colbox.count-only .ac-head b { font-size: 64px; }
+.age-colbox.count-only .ac-head b small { font-size: 22px; margin-left: 2px; }
+/* 긴 연령대 이름(30대와 30대 미만)이 줄바꿈되어도 보기 좋게 */
+.age-col h3 { line-height: 1.2; }
+.age-best .ab .t { white-space: normal; }
+/* 좁은 화면: 메뉴 글자가 중간에서 끊기지 않게 */
+.top-actions .btn { white-space: nowrap; }
+@media (max-width: 1200px) {
+  .logo { font-size: 17px; white-space: nowrap; }
+  #playerCount { font-size: 13px; padding: 4px 10px; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn { font-size: 12px; padding: 6px 7px; }
+  .topbar .church-logo { height: 32px; }
+}
+/* 문제 보기(4지선다·O/X 전부): 진한 파란색 바탕 + 흰 글씨 */
+.opt.c0, .opt.c1, .opt.c2, .opt.c3,
+.choice.c0, .choice.c1, .choice.c2, .choice.c3 { background: #1c3d8f; color: #fff; }
+.opt, .choice { box-shadow: 0 6px 0 #0f2459; }
+.opt .shape, .choice .shape { color: #9cc3ff; opacity: 1; }
+/* 정답 공개: 정답 보기만 금색 테두리, 나머지는 흐리게 */
+.opt.right { outline: 6px solid #ffd43b; box-shadow: 0 0 0 12px rgba(255, 212, 59, .45); }
+.opt .cnt { background: rgba(255,255,255,.22); }
+/* 휴대폰: 고른 보기는 금색 테두리로 확실하게 */
+.choices.picked .choice { opacity: .45; }
+.choices.picked .choice.on { opacity: 1; outline: 6px solid #ffd43b; background: #1a4fd1; }
+/* 참가자 휴대폰: 문제 푸는 동안 화면 전체를 진한 파란색 + 흰 글씨로 */
+body.player.q-mode { background: linear-gradient(180deg, #0d2257, #142f77); color: #fff; }
+body.player.q-mode .p-brand,
+body.player.q-mode .me-bar,
+body.player.q-mode .me-bar b { color: #fff; }
+body.player.q-mode .p-sub { color: #c9d8ff; }
+body.player.q-mode .p-q { background: #1c3d8f; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.18); }
+body.player.q-mode .p-q .p-sub { color: #c9d8ff; }
+body.player.q-mode .blank { color: #ffd43b; border-bottom-color: #ffd43b; }
+body.player.q-mode .tbar { background: rgba(255,255,255,.18); }
+body.player.q-mode .tbar i { background: linear-gradient(90deg, #ffd43b, #ffffff); }
+body.player.q-mode .choice { background: #2350c4; box-shadow: 0 6px 0 #0a1c4a; border: 2px solid rgba(255,255,255,.25); }
+body.player.q-mode .choices.picked .choice.on { background: #2f66f0; }
+body.player.q-mode .p-card { background: #1c3d8f; color: #fff; }
+body.player.q-mode .p-card h2 { color: #fff; }
+body.player.q-mode .err { color: #ffb3b3; }
+body.player.q-mode .p-btn { background: linear-gradient(135deg, #ffd43b, #ffa94d); color: #1b2a5a; }

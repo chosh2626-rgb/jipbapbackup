@@ -1,14 +1,5 @@
 # 🧚 집밥 프로젝트 은혜제
 
-## ▲ Vercel에 올리기 (이 보관함)
-1. vercel.com → GitHub로 가입 → **Add New… → Project** → `jipbapbackup` **Import**
-2. **Deploy** (진행자 비밀번호는 필요 없어요)
-3. **Storage** → **Upstash Redis**(Free) 만들기 → 이 프로젝트에 **Connect**
-4. **Deployments → ⋯ → Redeploy**
-5. 진행자: `https://(주소).vercel.app/host` (비밀번호 없이 열림) / 참가자: QR코드
-
-자세한 그림 설명은 `GUIDE_VERCEL.html`을 보세요.
-
 👉 **자세한 사용법은 `GUIDE.html`(사용설명서)을 더블클릭해서 보세요.** (그림 포함)
 👉 **참가자가 100명이 넘으면 `GUIDE_CLOUD.html`(인터넷 서버에 올리기)을 보세요.**
 👉 **Vercel에 올려서 쓰려면 `GUIDE_VERCEL.html`을 보세요.** (컴퓨터를 켜 두지 않아도 돼요)
@@ -47,7 +38,7 @@
 - `server.js` : 서버 프로그램
 - `tunnel.js` : 데이터 접속용 인터넷 주소 만들기 (내 컴퓨터 실행 시)
 - `render.yaml` : 인터넷 서버(Render) 설정
-- `public/login.html` : 인터넷 서버용 진행자 로그인 화면
+- `public/login.html` : (예전 로그인 주소) 진행자 화면으로 바로 이동
 - `GUIDE_CLOUD.html` : 인터넷 서버에 올리는 방법
 - `vercel.json`, `api/quiz.js`, `lib/` : Vercel용 설정과 서버 (상태는 Upstash Redis에 저장)
 - `GUIDE_VERCEL.html` : Vercel에 올리는 방법

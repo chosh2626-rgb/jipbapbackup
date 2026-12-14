@@ -1,6 +1,6 @@
 // 집밥 프로젝트 은혜제 서버 (외부 패키지 없이 Node.js만으로 실행)
 // 내 컴퓨터에서: node server.js  →  진행자 화면 http://localhost:3000/host
-// 인터넷 서버(Render 등)에서: 환경변수 HOST_PASSWORD(진행자 비밀번호)를 꼭 정해 주세요.
+// 인터넷 서버(Render 등)에서도 진행자 비밀번호 없이 바로 /host 로 들어가요.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -9,13 +9,11 @@ const crypto = require('crypto');
 const { startTunnel } = require('./tunnel');
 
 const PORT = Number(process.env.PORT) || 3000;
-const AGES = ['30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
+const AGES = ['30대와 30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
 const Q_FILE = path.join(__dirname, 'questions.json');
 const PUB = path.join(__dirname, 'public');
 // 인터넷 서버(Render 등)에서 실행 중인지
 const CLOUD = !!(process.env.RENDER || process.env.CLOUD);
-const HOST_PASSWORD = String(process.env.HOST_PASSWORD || '');
-const HOST_TOKEN = HOST_PASSWORD ? crypto.createHash('sha256').update('quiz-host:' + HOST_PASSWORD).digest('hex') : '';
 
 // ---------------- 상태 ----------------
 let questions = loadQuestions();
@@ -124,6 +122,14 @@ function resetGame(clearPlayers) {
 // ---------------- 순위 계산 ----------------
 const cmp = (a, b) =>
   b.score - a.score || b.correct - a.correct || a.totalTime - b.totalTime || a.joinedAt - b.joinedAt;
+// 결과 내려받기용: 모든 참가자의 전체 순위·연령대 순위·점수
+function resultRows(list) {
+  const ageSeen = {};
+  return list.sort(cmp).map((p, i) => {
+    ageSeen[p.age] = (ageSeen[p.age] || 0) + 1;
+    return { rank: i + 1, name: p.name, age: p.age, ageRank: ageSeen[p.age], score: p.score, correct: p.correct, totalTime: p.totalTime };
+  });
+}
 const pubPlayer = (p) => ({ name: p.name, age: p.age, score: p.score, correct: p.correct });
 const pubSub = (s, showAnswer) => {
   const p = players.get(s.pid) || { name: '(나감)', age: '-' };
@@ -169,11 +175,19 @@ function buildState() {
     ages: AGES,
     ageCounts,
     // 연령대별 참가자 명단 (들어온 순서)
-    roster: AGES.map((a) => ({ age: a, names: [...players.values()].filter((p) => p.age === a).map((p) => p.name) })),
+    roster: AGES.map((a) => ({ age: a, count: ageCounts[a] })), // 대기실에는 인원만 (이름은 보내지 않음)
     fastest: subs.slice(0, 10).map((s) => pubSub(s, isReveal)),
     rankings: {
-      overall: list.slice(0, 10).map(pubPlayer),
-      byAge: Object.fromEntries(AGES.map((a) => [a, byAge[a].slice(0, 10).map(pubPlayer)])),
+      overall: list.slice(0, 3).map(pubPlayer), // 전체 순위는 3위까지만
+      // 연령대별 순위: 5위까지 + 그 연령대에 전체 1~3위가 있으면 그 수만큼 더 보여 줌
+      // (전체 1~3위는 늘 그 연령대 맨 위에 있으므로, 전체 순위에 든 사람을 빼고도 5명이 보이게 됨)
+      byAge: (() => {
+        const top3 = new Map(list.slice(0, 3).map((p, i) => [p.id, i + 1]));
+        return Object.fromEntries(AGES.map((a) => {
+          const k = byAge[a].filter((p) => top3.has(p.id)).length;
+          return [a, byAge[a].slice(0, 5 + k).map((p) => ({ ...pubPlayer(p), overall: top3.get(p.id) || 0 }))];
+        }));
+      })(),
     },
   };
   if (isReveal && game.q) {
@@ -201,6 +215,7 @@ function meFor(pid, ctx) {
     name: p.name, age: p.age, score: p.score, correct: p.correct,
     rank: ctx.rank.get(pid)?.rank, ageRank: ctx.rank.get(pid)?.ageRank,
     ageTotal: ctx.st.ageCounts[p.age],
+    ageShow: 5 + ctx.st.rankings.overall.filter((o) => o.age === p.age).length, // 이 연령대에서 보여 주는 순위 수
     sub: s
       ? { choice: s.choice, order: idx + 1, elapsed: s.elapsed, correct: isReveal ? s.correct : null, points: isReveal ? s.points : null }
       : null,
@@ -261,17 +276,13 @@ function lanIPs() {
     .filter((i) => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.'))
     .map((i) => i.address).sort((a, b) => score(a) - score(b));
 }
-function cookie(req, name) {
-  const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return m ? m[1] : '';
-}
 // 서버가 켜질 때마다 바뀌는 번호. 화면 파일 주소 뒤에 붙여서
 // 브라우저가 예전 디자인(style.css)을 계속 쓰지 않고 항상 새 파일을 받게 함
 const BUILD = Date.now().toString(36);
 function sendFile(res, full) {
   const ext = path.extname(full);
   if (ext === '.html') {
-    const html = fs.readFileSync(full, 'utf8').replace(/(href|src)="\/(style\.css|qrcode\.js)"/g, `$1="/$2?v=${BUILD}"`);
+    const html = fs.readFileSync(full, 'utf8').replace(/(href|src)="\/(style\.css|qrcode\.js|logo\.png)"/g, `$1="/$2?v=${BUILD}"`);
     res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': 'no-cache, no-store, must-revalidate' });
     return res.end(html);
   }
@@ -284,21 +295,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    // 인터넷을 거쳐 들어온 요청(터널·인터넷 서버)은 진행자 비밀번호가 있어야 진행자 기능을 쓸 수 있음
-    const remote = CLOUD || !!req.headers['cf-connecting-ip'] || !!req.headers['x-forwarded-for'];
-    const hostOnly = p === '/host' || p === '/host.html' || (p.startsWith('/api/host/') && p !== '/api/host/login') ||
-      (p === '/api/questions' && req.method !== 'GET') || (p === '/api/events' && url.searchParams.get('role') === 'host');
-    if (remote && hostOnly && !(HOST_TOKEN && cookie(req, 'qh') === HOST_TOKEN)) {
-      if (p === '/host' || p === '/host.html') return sendFile(res, path.join(PUB, 'login.html'));
-      return json(res, 403, { error: '진행자 로그인이 필요해요.' });
-    }
-    if (p === '/api/host/login' && req.method === 'POST') {
-      const b = await readBody(req);
-      if (!HOST_TOKEN) return json(res, 400, { error: '진행자 비밀번호(HOST_PASSWORD)가 정해져 있지 않아요. 진행자 컴퓨터에서만 열 수 있어요.' });
-      if (String(b.password || '') !== HOST_PASSWORD) return json(res, 401, { error: '비밀번호가 맞지 않아요.' });
-      res.setHeader('Set-Cookie', `qh=${HOST_TOKEN}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${CLOUD ? '; Secure' : ''}`);
-      return json(res, 200, { ok: true });
-    }
+    if (p === '/api/host/login') return json(res, 200, { ok: true }); // 비밀번호 없음 (예전 화면 호환용)
 
     // --- 주기적 확인 방식 (실시간 연결이 어려운 휴대폰용) ---
     if (p === '/api/poll') {
@@ -357,6 +354,7 @@ const server = http.createServer(async (req, res) => {
 
     // --- 진행자 API ---
     if (p === '/api/info') return json(res, 200, { ips: CLOUD ? [] : lanIPs(), port: PORT, net, cloud: CLOUD });
+    if (p === '/api/results') return json(res, 200, { at: Date.now(), ages: AGES, questionsDone: game.used.size, players: resultRows([...players.values()]) });
     if (p === '/api/questions' && req.method === 'GET') return json(res, 200, questions);
     if (p === '/api/questions' && req.method === 'PUT') {
       const b = await readBody(req);
@@ -405,7 +403,7 @@ server.keepAliveTimeout = 65000;
 server.listen(PORT, () => {
   console.log('\n🧚 집밥 프로젝트 은혜제가 시작되었어요!\n');
   if (CLOUD) {
-    console.log(`  인터넷 서버 모드 (포트 ${PORT}) · 진행자 비밀번호 ${HOST_PASSWORD ? '설정됨 ✅' : '없음 ⚠️  HOST_PASSWORD를 정해 주세요'}`);
+    console.log(`  인터넷 서버 모드 (포트 ${PORT}) · 진행자 화면: /host`);
     return;
   }
   console.log(`  진행자 화면 :  http://localhost:${PORT}/host`);
